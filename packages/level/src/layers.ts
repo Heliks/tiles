@@ -1,6 +1,5 @@
 import { EntityData } from '@heliks/tiles-engine';
 import { LayerId as RenderLayerId } from '@heliks/tiles-pixi';
-import { LevelObject } from './objects';
 
 
 /** Available types of chunk layers. */
@@ -11,21 +10,14 @@ export enum LayerType {
    * Contains global tile IDs that define which tiles occupy a chunk's tile grid. Each
    * tile ID references a tile from one of the tilesets available on the level.
    */
-  Tiles,
+  Tiles = 0,
   /**
-   * Object definition layer.
+   * Entity instance layer.
    *
-   * Contains {@link LevelObject} definitions that are converted into entities. After
-   * they are spawned, these objects behave like regular runtime entities.
+   * Contains complete entity snapshots, optionally recording their source files.
+   * Entries are deserialized and spawned when the chunk is loaded.
    */
-  Objects,
-  /**
-   * Serialized entity layer.
-   *
-   * Contains serialized {@link EntityData} entries that are deserialized and spawned
-   * into the world when the chunk is loaded.
-   */
-  Entities
+  Entities = 2
 }
 
 /**
@@ -71,36 +63,28 @@ export interface Layer<T extends LayerType = LayerType> {
 export type TileLayerData = number[];
 
 /**
- * Data for a {@link Layer} with the type {@link LayerType.Objects}.
- *
- * Contains all object definitions that are converted into entities when the chunk
- * is being loaded. During runtime, these object entities will be treated like
- * normal entities.
- *
- * Objects may change position and chunk location during gameplay, hence why it's
- * not recommended to use this data as a reference for unloading entities.
- */
-export type ObjectsLayerData = LevelObject[];
-
-/**
  * Data for a {@link Layer} with the type {@link LayerType.Entities}.
  *
- * Each entry is serialized {@link EntityData} from which entities are spawned
- * when the chunk is being loaded.
+ * Each entry contains a complete entity snapshot. Entities are spawned when the
+ * chunk is loaded.
  *
  * Entities may change position and chunk location during gameplay, hence why it's
  * not recommended to use this data as a reference for unloading entities.
  */
-export type EntityLayerData = EntityData[];
+export interface EntityInstanceData extends EntityData {
+  /** Informational source file. Relative to the level on disk; resolved in memory. */
+  source?: string;
+}
+
+export type EntityLayerData = EntityInstanceData[];
 
 /**
  * Union type for all available layer types.
  *
  * @see EntityLayerData
- * @see ObjectsLayerData
  * @see TileLayerData
  */
-export type LayerData = EntityLayerData | ObjectsLayerData | TileLayerData;
+export type LayerData = EntityLayerData | TileLayerData;
 
 /**
  * Map that contains local data for a {@link Layer}, keyed by the ID of the layer

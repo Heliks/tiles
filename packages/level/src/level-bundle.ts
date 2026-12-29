@@ -1,17 +1,15 @@
 import { AppBuilder, Bundle, Type } from '@heliks/tiles-engine';
 import { ChunkLoader } from './chunk-loader';
+import { EntityInstances } from './entity-instance';
 import { Level } from './level';
 import { LevelConfig } from './level-config';
 import { LevelSetup } from './level-setup';
-import { LEVEL_ENTITY_FACTORY, LevelSystem } from './level-system';
-import { ObjectsComposer } from './objects-composer';
-import { ObjectsFactory } from './objects-factory';
+import { LevelSystem } from './level-system';
 import { Persistent } from './persistent';
 
 
 /** Configuration options for the {@link LevelBundle}. */
 export interface LevelBundleConfig {
-  factory?: Type<ObjectsFactory>;
   /** Chunk loader used by all level systems. */
   loader?: Type<ChunkLoader>;
 }
@@ -19,8 +17,7 @@ export interface LevelBundleConfig {
 /**
  * Enables the Tiles level system.
  *
- * The level system provides chunk-based map handling and culling, object creation
- * and serialization.
+ * The level system provides chunk-based map handling, culling, and serialization.
  */
 export class LevelBundle implements Bundle {
 
@@ -28,14 +25,13 @@ export class LevelBundle implements Bundle {
 
   /** @inheritDoc */
   public build(app: AppBuilder): void {
-    const factory = this.config.factory ?? ObjectsComposer;
     const loader = this.config.loader ?? ChunkLoader;
 
     app
       .component(Level)
       .type(Persistent)
-      .singleton(LEVEL_ENTITY_FACTORY, container => container.make(factory))
       .provide(LevelConfig)
+      .provide(EntityInstances)
       .singleton(ChunkLoader, container => container.make(loader))
       .system(LevelSetup)
       .system(LevelSystem);

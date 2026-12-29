@@ -165,7 +165,7 @@ export class Tilemap<T extends Tileset = Tileset> implements Serialize<TilemapDa
       };
     });
 
-    return { tilesets, data: this.data };
+    return { tilesets, data: this.data.slice() };
   }
 
   /**
@@ -245,4 +245,3 @@ export class Tilemap<T extends Tileset = Tileset> implements Serialize<TilemapDa
   }
 
 }
-

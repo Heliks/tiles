@@ -1,4 +1,5 @@
-import { EntitySerializer, Hierarchy, Injectable, World } from '@heliks/tiles-engine';
+import { Hierarchy, Injectable, World } from '@heliks/tiles-engine';
+import { EntityInstances } from './entity-instance';
 import { EntityMetadata } from './entity-metadata';
 import { EntityLayerData, LayerType } from './layers';
 import { Chunk, ChunkState, Level, LevelEventType } from './level';
@@ -15,7 +16,7 @@ export class ChunkLoader {
 
   constructor(
     public readonly hierarchy: Hierarchy,
-    public readonly serializer: EntitySerializer
+    public readonly instances: EntityInstances
   ) {}
 
   /**
@@ -85,7 +86,7 @@ export class ChunkLoader {
       const data = this._scratch.get(meta.layerId);
 
       if (data) {
-        data.push(this.serializer.serialize(world, entity));
+        data.push(this.instances.capture(world, entity, meta));
       }
     }
 

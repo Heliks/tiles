@@ -1,8 +1,4 @@
-import { AssetStorage } from '@heliks/tiles-assets';
 import {
-  EntitySerializer,
-  Hierarchy,
-  Inject,
   Injectable,
   Parent,
   ProcessingSystem,
@@ -12,23 +8,15 @@ import {
   Vec2,
   World
 } from '@heliks/tiles-engine';
-import { Camera, RendererConfig, SpriteRender } from '@heliks/tiles-pixi';
+import { Camera } from '@heliks/tiles-pixi';
 import { Tilemap } from '@heliks/tiles-tilemap';
 import { ChunkLoader } from './chunk-loader';
-import { EntityMetadata } from './entity-metadata';
+import { EntityInstances } from './entity-instance';
 import { EntityLayerData, Layer, LayerType } from './layers';
 import { Chunk, ChunkState, Level, LevelEventType } from './level';
 import { LevelConfig } from './level-config';
-import { LevelObject } from './objects';
-import { ObjectsFactory } from './objects-factory';
 import { getCellsFromDistance } from './utils';
 
-
-/**
- * Token used by the service container to inject the {@link ObjectsFactory} that is
- * used by the level system.
- */
-export const LEVEL_ENTITY_FACTORY = Symbol('LEVEL_ENTITY_FACTORY');
 
 @Injectable()
 export class LevelSystem extends ProcessingSystem {
@@ -40,14 +28,9 @@ export class LevelSystem extends ProcessingSystem {
   private scratch2 = [];
 
   constructor(
-    @Inject(LEVEL_ENTITY_FACTORY)
-    public readonly factory: ObjectsFactory,
-    public readonly assets: AssetStorage,
     public readonly camera: Camera,
     public readonly config: LevelConfig,
-    public readonly hierarchy: Hierarchy,
-    public readonly renderer: RendererConfig,
-    public readonly entitySerializer: EntitySerializer,
+    public readonly instances: EntityInstances,
     public readonly chunkLoader: ChunkLoader
   ) {
     super();
@@ -136,9 +119,6 @@ export class LevelSystem extends ProcessingSystem {
     chunk.entity = world.insert();
     chunk.state = ChunkState.Loading;
 
-    // Entity layers are created async.
-    const promises = [];
-
     for (const layer of level.layers) {
       const data = chunk.layers[layer.id];
 
@@ -147,11 +127,10 @@ export class LevelSystem extends ProcessingSystem {
         continue;
       }
 
-      const transform = new Transform(chunk.bounds.x, chunk.bounds.y);
-
       switch (layer.type) {
         case LayerType.Tiles:
           const tilemap = new Tilemap(chunk.grid, layer.renderTo);
+          const transform = new Transform(chunk.bounds.x, chunk.bounds.y);
 
           tilemap.setTilesets(level.tilesets);
           tilemap.setAll(data as number[]);
@@ -166,16 +145,8 @@ export class LevelSystem extends ProcessingSystem {
         case LayerType.Entities:
           this.createEntityLayerEntities(world, chunk, layer, data as EntityLayerData);
           break;
-        case LayerType.Objects:
-          promises.push(
-            this.createObjectsLayerEntities(world, level, chunk, layer, data as LevelObject[])
-          );
-
-          break;
       }
     }
-
-    await Promise.all(promises);
 
     chunk.state = ChunkState.Loaded;
 
@@ -184,31 +155,11 @@ export class LevelSystem extends ProcessingSystem {
   }
 
   public createEntityLayerEntities(world: World, chunk: Chunk, layer: Layer, layerData: EntityLayerData): void {
-    const sprites = world.storage(SpriteRender);
-    const meta = world.storage(EntityMetadata);
-
     for (const data of layerData) {
-      const entity = this.entitySerializer.deserialize(world, data);
-
-      meta.set(entity, new EntityMetadata(layer.id));
-
-      // If the entity has a sprite, force the level layers renderer layer.
-      if (sprites.has(entity)) {
-        sprites.get(entity).layer = layer.renderTo;
-      }
+      const entity = this.instances.instantiate(world, data, layer);
 
       chunk.entities.push(entity);
     }
-  }
-
-  private async createObjectsLayerEntities(world: World, level: Level, chunk: Chunk, layer: Layer, data: LevelObject[]): Promise<void> {
-    const promises = [];
-
-    for (const item of data) {
-      promises.push(this.factory.create(world, level, chunk, layer, item));
-    }
-
-    chunk.entities.push(...await Promise.all(promises));
   }
 
   /**

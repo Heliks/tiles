@@ -1,7 +1,7 @@
 import { AssetLoader, Format, getDirectory } from '@heliks/tiles-assets';
 import { Grid, Injectable, Rectangle } from '@heliks/tiles-engine';
 import { LocalTileset } from '@heliks/tiles-tilemap';
-import { Layer, LayerData, LayerDataMap } from './layers';
+import { EntityLayerData, Layer, LayerData, LayerDataMap, LayerType } from './layers';
 import { ChunkState, Level } from './level';
 import { Tileset } from './tileset';
 
@@ -50,7 +50,6 @@ export interface LevelFormatData {
   layers: Layer[];
 }
 
-
 function parseLevelChunks(level: Level, data: LevelFormatData): void {
   const grid = new Grid(
     level.layout.cellWidth,
@@ -92,14 +91,45 @@ async function _load(data: LevelFormatTilesetData, file: string, loader: AssetLo
   return new LocalTileset(tileset, data.firstId);
 }
 
+/** Resolves entity source paths relative to the level file, updating `data` in place. */
+function parseSourcePaths(data: LevelFormatData, file: string): void {
+  const layers = new Map(data.layers.map(layer => [layer.id, layer]));
+  const directory = getDirectory(file);
+
+  for (const chunk of data.chunks) {
+    for (const layer of chunk.layers) {
+      if (layers.get(layer.layerId)?.type === LayerType.Entities) {
+        _parseLayerSourcePaths(layer, directory);
+      }
+    }
+  }
+}
+
+function _parseLayerSourcePaths(layer: LevelFormatChunkLayer, directory: string): void {
+  for (const entity of layer.data as EntityLayerData) {
+    if (entity.source) {
+      // Keep this loader-relative: fetch() applies the asset root itself.
+      entity.source = directory ? `${directory}/${entity.source}` : entity.source;
+    }
+  }
+}
+
 @Injectable()
 export class LoadLevel implements Format<LevelFormatData, Level> {
 
   /** @inheritDoc */
   public readonly extensions = ['level', 'level.json'];
 
-  /** @inheritDoc */
+  /** Takes ownership of `data`, including its mutable layer data. */
   public async process(data: LevelFormatData, file: string, loader: AssetLoader): Promise<Level> {
+    for (const layer of data.layers) {
+      if (layer.type !== LayerType.Tiles && layer.type !== LayerType.Entities) {
+        throw new Error(`Unsupported layer type ${layer.type} in layer "${layer.name}" of level "${file}".`);
+      }
+    }
+
+    parseSourcePaths(data, file);
+
     const tilesets = await Promise.all(
       data.tilesets.map(
         tileset => _load(tileset, file, loader)
@@ -132,5 +162,4 @@ export class LoadLevel implements Format<LevelFormatData, Level> {
 
     return level;
   }
-
 }

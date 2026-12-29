@@ -9,6 +9,13 @@ describe('Tilemap', () => {
     tilemap = new Tilemap(new Grid(10, 10, 16, 16));
   });
 
+  it('should keep serialized tile data independent from the tilemap', () => {
+    const data = tilemap.serialize();
+    tilemap.set(0, 5);
+
+    expect(data.data[0]).toBe(0);
+  });
+
   describe('set()', () => {
     it('should return true if data was changed', () => {
       expect(tilemap.set(10, 5)).toBeTruthy();
