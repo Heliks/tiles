@@ -101,6 +101,37 @@ describe('Box2dContactListener', () => {
     });
   });
 
+  it('should emit one begin for overlapping segment contacts', () => {
+    const subscription = queue.subscribe();
+    const a = createUserData(1, body, Collider.rect(1, 1));
+    const b = createUserData(2, new RigidBody(), Collider.rect(1, 1));
+
+    listener.BeginContact(contact(a, b));
+    listener.BeginContact(contact(a, b));
+
+    expect(body.contacts).toHaveLength(1);
+    expect(subscription.size()).toBe(1);
+  });
+
+  it('should retain contact until the final segment separates', () => {
+    const subscription = queue.subscribe();
+    const a = createUserData(1, body, Collider.rect(1, 1));
+    const b = createUserData(2, new RigidBody(), Collider.rect(1, 1));
+
+    listener.BeginContact(contact(a, b));
+    listener.BeginContact(contact(a, b));
+    subscription.read();
+    listener.EndContact(contact(a, b));
+
+    expect(body.contacts).toHaveLength(1);
+    expect(subscription.size()).toBe(0);
+
+    listener.EndContact(contact(a, b));
+
+    expect(body.contacts).toHaveLength(0);
+    expect(subscription.next()).toMatchObject({ type: ContactEventType.End });
+  });
+
   describe('remove()', () => {
     it('should preserve contact with another collider instance sharing the same serialized ID', () => {
       const collider = Collider.rect(5, 5);

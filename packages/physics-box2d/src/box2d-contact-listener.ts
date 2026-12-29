@@ -9,6 +9,8 @@ import { FixtureUserData } from './types';
 @Injectable()
 export class Box2dContactListener extends B2ContactListener {
 
+  private readonly counts = new Map<Collider, Map<Collider, number>>();
+
   constructor(protected readonly queue: ContactEvents) {
     super();
   }
@@ -58,6 +60,20 @@ export class Box2dContactListener extends B2ContactListener {
     const dataA = contact.GetFixtureA().GetUserData();
     const dataB = contact.GetFixtureB().GetUserData();
 
+    let counts = this.counts.get(dataA.collider);
+
+    if (!counts) {
+      counts = new Map();
+      this.counts.set(dataA.collider, counts);
+    }
+
+    const count = counts.get(dataB.collider) ?? 0;
+    counts.set(dataB.collider, count + 1);
+
+    if (count > 0) {
+      return;
+    }
+
     const contactA = new ColliderContact(dataA.entity, dataB.entity, dataA.collider, dataB.collider);
     const contactB = new ColliderContact(dataB.entity, dataA.entity, dataB.collider, dataA.collider);
 
@@ -74,6 +90,21 @@ export class Box2dContactListener extends B2ContactListener {
   public EndContact(contact: B2Contact): void {
     const dataA = contact.GetFixtureA().GetUserData();
     const dataB = contact.GetFixtureB().GetUserData();
+
+    const counts = this.counts.get(dataA.collider);
+    const count = counts?.get(dataB.collider) ?? 0;
+
+    if (count > 1) {
+      counts!.set(dataB.collider, count - 1);
+
+      return;
+    }
+
+    counts?.delete(dataB.collider);
+
+    if (counts?.size === 0) {
+      this.counts.delete(dataA.collider);
+    }
 
     Box2dContactListener.remove(dataA.body, dataA.collider, dataB.collider);
     Box2dContactListener.remove(dataB.body, dataB.collider, dataA.collider);

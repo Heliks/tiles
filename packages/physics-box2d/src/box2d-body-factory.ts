@@ -3,7 +3,7 @@ import { B2Body, B2BodyDef, B2FixtureDef, B2World } from '@heliks/box2d';
 import { Entity, Inject, Injectable, Transform } from '@heliks/tiles-engine';
 import { Collider, RigidBody } from '@heliks/tiles-physics';
 import { B2_WORLD } from './const';
-import { B2ParseBodyType, B2ParseShape } from './utils';
+import { b2ParseBodyType, b2ParseShape } from './utils';
 
 
 @Injectable()
@@ -20,7 +20,7 @@ export class Box2dBodyFactory {
    */
   public getFixtureDef(collider: Collider, def = new B2FixtureDef()): B2FixtureDef {
     // Attach the shape to the fixture.
-    def.shape = B2ParseShape(collider.shape);
+    def.shape = b2ParseShape(collider.shape);
     def.isSensor = collider.sensor;
 
     // Assign material. Hard check here because the number 0 is a valid material id.
@@ -47,7 +47,7 @@ export class Box2dBodyFactory {
     const def = new B2BodyDef();
 
     def.fixedRotation = !body.rotate;
-    def.type = B2ParseBodyType(body.type);
+    def.type = b2ParseBodyType(body.type);
 
     // Set position and velocity.
     def.position.Set(transform.world.x, transform.world.y);

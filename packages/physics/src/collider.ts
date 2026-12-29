@@ -1,9 +1,10 @@
 import { Circle, Rectangle, TypeId, uuid } from '@heliks/tiles-engine';
+import { Chain } from './chain';
 import { Material } from './material';
 
 
 /** A shape that can be attached to a collider to give it its physical form. */
-export type ColliderShape = Circle | Rectangle;
+export type ColliderShape = Circle | Rectangle | Chain;
 
 /** Collider config. */
 export interface ColliderData {
@@ -95,6 +96,11 @@ export class Collider<T extends ColliderShape = ColliderShape> implements Collid
    */
   public static circle(radius: number, x?: number, y?: number): Collider<Circle> {
     return new Collider(new Circle(radius, x, y));
+  }
+
+  /** Creates a one-sided chain in body-local coordinates. */
+  public static chain(vertices: number[], closed = false): Collider<Chain> {
+    return new Collider(new Chain(vertices, closed));
   }
 
   /**

@@ -1,4 +1,5 @@
 import { Circle, Entity, EventQueue, Ignore, Rectangle, TrackedValue, TypeId, Vec2, XY } from '@heliks/tiles-engine';
+import { ChainBuilder } from './chain-builder';
 import { Collider, ColliderData, ColliderShape } from './collider';
 import { ColliderContact } from './collider-contact';
 import { ContactEvent } from './events';
@@ -50,9 +51,13 @@ export class RigidBody {
    * removing any perpendicular motion. This affects all sources of movement (impulses,
    * forces, collisions).
    *
-   * The constraint vector must be normalized (length = 1). Projection math assumes a
-   * unit direction; using a non-normalized vector will scale the resulting velocity
-   * and may cause exponential acceleration.
+   * A zero vector locks translation and rotation. The body remains collidable with
+   * dynamic bodies, but not static or kinematic bodies. Releasing the lock restores
+   * its original type without restoring momentum.
+   *
+   * Non-zero constraint vectors must be normalized (length = 1). Projection math assumes
+   * a unit direction. A non-normalized vector will scale the resulting velocity and may
+   * cause exponential acceleration.
    */
   public constraint?: XY;
 
@@ -232,6 +237,29 @@ export class RigidBody {
     return this.attach(new Collider(new Circle(radius, x, y)));
   }
 
+  /**
+   * Returns a {@link ChainBuilder} that can be used to compose {@link Chain} colliders.
+   * The collider is not attached to the body until it is fully composed.
+   *
+   * @example
+   * ```ts
+   *  const body = new RigidBody();
+   *
+   *  body
+   *    .chain()
+   *    .add(0, 0)
+   *    .add(1, 1)
+   *    .build();
+   * ```
+   *
+   * @param closed Determines if the chain should be closed or remain open.
+   * @param prev Ghost vertex from a previous vertex that connects to the start of this one.
+   * @param next Ghost vertex from the next chain that connects to the end of this one.
+   */
+  public chain(closed = false, prev?: XY, next?: XY): ChainBuilder {
+    return new ChainBuilder(this, closed, prev, next);
+  }
+
   /** Sets the bodies linear velocity. */
   public setVelocity(x: number, y: number): this {
     this._velocity.value.x = x;
@@ -239,6 +267,15 @@ export class RigidBody {
     this._velocity.dirty = true;
 
     return this;
+  }
+
+  /** Discards linear velocity and queued forces/impulses without disabling collisions. */
+  public clearMotion(): this {
+    this._force.value.set(0, 0);
+    this._force.dirty = false;
+    this._impulse.value.set(0, 0);
+    this._impulse.dirty = false;
+    return this.setVelocity(0, 0);
   }
 
   /** Returns a vector that contains the bodies current linear velocity. */

@@ -1,8 +1,27 @@
 /* eslint-disable new-cap */
-import { B2Body } from '@heliks/box2d';
+import { B2Body, B2BodyType } from '@heliks/box2d';
 import { Transform, Vec2 } from '@heliks/tiles-engine';
 import { RigidBody } from '@heliks/tiles-physics';
+import { b2ParseBodyType } from './utils';
 
+
+/** Apply persistent motion policy before simulation, including collision solving. */
+export function syncBodyConstraint(body: B2Body, component: RigidBody): void {
+  const locked = component.constraint?.x === 0 && component.constraint.y === 0;
+  const type = locked ? B2BodyType.B2_staticBody : b2ParseBodyType(component.type);
+
+  if (body.GetType() !== type) {
+    body.SetType(type);
+    body.SetLinearVelocity({ x: 0, y: 0 });
+    body.SetAngularVelocity(0);
+  }
+
+  if (locked) {
+    component.clearMotion();
+    body.SetLinearVelocity({ x: 0, y: 0 });
+    body.SetAngularVelocity(0);
+  }
+}
 
 export function syncBodyVelocity(body: B2Body, component: RigidBody): void {
   const velocity = body.GetLinearVelocity();

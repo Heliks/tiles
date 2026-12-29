@@ -1,4 +1,5 @@
 import { AppBuilder, Bundle } from '@heliks/tiles-engine';
+import { Chain } from './chain';
 import { Collider } from './collider';
 import { ContactEvents } from './events';
 import { Physics } from './physics';
@@ -29,6 +30,7 @@ export class PhysicsBundle implements Bundle {
     }
 
     builder
+      .type(Chain)
       .type(Collider)
       .type(RigidBody)
       .component(RigidBody)

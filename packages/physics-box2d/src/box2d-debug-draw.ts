@@ -6,7 +6,7 @@ import { B2_RAYCASTS, B2_WORLD, RaycastEvent, RaycastQueue } from './const';
 /* eslint-disable new-cap */
 
 @Injectable()
-export class  Box2dDebugDraw extends B2Draw implements OnInit, System {
+export class Box2dDebugDraw extends B2Draw implements OnInit, System {
 
   /** @internal */
   private get ctx(): CanvasRenderingContext2D {
@@ -167,8 +167,15 @@ export class  Box2dDebugDraw extends B2Draw implements OnInit, System {
   }
 
   /** Box2D callback to draw a segment. */
-  public DrawSegment(): void {
-    console.warn('DrawSegment is not yet implemented.')
+  public DrawSegment(a: B2Vec2, b: B2Vec2, color: B2Color): void {
+    const scale = this.camera.unitSize * this.camera.zoom;
+    const ctx = this.ctx;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x * scale, a.y * scale);
+    ctx.lineTo(b.x * scale, b.y * scale);
+    ctx.strokeStyle = color.MakeStyleString(1);
+    ctx.stroke();
   }
 
   /** Box2D callback to draw a transform. */
