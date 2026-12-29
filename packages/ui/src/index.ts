@@ -24,6 +24,7 @@ export * from './element';
 export * from './fonts';
 export * from './input';
 export * from './lifecycle';
+export * from './navigation';
 export * from './style';
 export * from './ui-bundle';
 export * from './ui-element';

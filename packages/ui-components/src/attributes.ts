@@ -1,5 +1,5 @@
 import { Entity, World } from '@heliks/tiles-engine';
-import { UiElement, UiNode } from '@heliks/tiles-ui';
+import { NavNode, UiElement, UiNode } from '@heliks/tiles-ui';
 import { Rectangle } from 'pixi.js';
 import { Data } from './data';
 import { Attributes } from './jsx-node';
@@ -128,6 +128,14 @@ export function applyStyleRules(node: UiNode, attributes: Attributes): void {
  * component. All other attributes are discarded.
  */
 export function assignJsxAttributes(world: World, owner: Entity, node: UiNode, attributes: Attributes): void {
+  if (attributes.focusable) {
+    const navigation = new NavNode(attributes.navigate);
+
+    navigation.entity = owner;
+
+    world.attach(owner, navigation);
+  }
+
   if (attributes.events) {
     node.interactive = true;
   }

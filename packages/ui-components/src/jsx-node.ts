@@ -1,5 +1,5 @@
 import { Type } from '@heliks/tiles-engine';
-import { Style } from '@heliks/tiles-ui';
+import { NavAxis, Style } from '@heliks/tiles-ui';
 import { OneWayBinding } from './bind';
 import { Ref } from './ref';
 import { UiComponent } from './ui-component';
@@ -34,6 +34,11 @@ export type JsxTemplateCondition = unknown | OneWayBinding;
 
 /** Default attributes that can be assigned to any {@link JsxNode}. */
 export type Attributes = {
+
+  /** Direction among children of a focusable node; defaults to vertical. */
+  readonly navigate?: NavAxis;
+  /** Adds this UI entity to the navigation tree. */
+  readonly focusable?: boolean;
 
   /**
    * Defines a list of class names separated by whitespace.

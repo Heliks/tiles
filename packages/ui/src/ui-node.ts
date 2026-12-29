@@ -116,4 +116,3 @@ export class UiNode<S extends Style = Style> {
   }
 
 }
-
