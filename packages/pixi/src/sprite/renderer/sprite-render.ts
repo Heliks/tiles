@@ -148,19 +148,11 @@ export class SpriteRender<I extends SpriteId = SpriteId, M extends ShaderMateria
   public serialize(world: World): SpriteRenderData<I> {
     const { flipX, flipY, layer, opacity, spriteId, visible } = this;
 
-    let material;
-
-    if (this.material) {
-      material = world.get(TypeSerializer).serialize(world, this.material);
-    }
-
-    return {
+    const data: SpriteRenderData<I> = {
       anchorX: this.anchor.x,
       anchorY: this.anchor.y,
       flipX,
       flipY,
-      layer,
-      material,
       opacity,
       scaleX: this.scale.x,
       scaleY: this.scale.y,
@@ -168,6 +160,16 @@ export class SpriteRender<I extends SpriteId = SpriteId, M extends ShaderMateria
       spritesheet: this.spritesheet.file,
       visible
     };
+
+    if (layer !== undefined) {
+      data.layer = layer;
+    }
+
+    if (this.material) {
+      data.material = world.get(TypeSerializer).serialize(world, this.material);
+    }
+
+    return data;
   }
 
   /** @inheritDoc */
