@@ -1,6 +1,7 @@
 export {
   Deserialize,
   Ignore,
+  Opaque,
   TypeId,
   EntityData,
   SerializationQuery,
