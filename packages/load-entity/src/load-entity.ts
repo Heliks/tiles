@@ -1,4 +1,4 @@
-import { Format } from '@heliks/tiles-assets';
+import { AssetLoader, Format } from '@heliks/tiles-assets';
 import { EntityData, EntitySerializer } from '@heliks/tiles-engine';
 import { LoadedEntity } from './loaded-entity';
 
@@ -34,7 +34,7 @@ import { LoadedEntity } from './loaded-entity';
  *  });
  * ```
  */
-export class LoadEntity implements Format<EntityData, LoadedEntity> {
+export class LoadEntity implements Format<EntityData, LoadedEntity, AssetLoader> {
 
   /** @inheritDoc */
   public readonly extensions = ['entity.json', 'entity'];
@@ -45,9 +45,8 @@ export class LoadEntity implements Format<EntityData, LoadedEntity> {
   constructor(public readonly serializer: EntitySerializer) {}
 
   /** @inheritDoc */
-  public process(data: EntityData): LoadedEntity {
-    return new LoadedEntity(this.serializer, data);
+  public process(data: EntityData, file: string, loader: AssetLoader): LoadedEntity {
+    return new LoadedEntity(this.serializer, data, loader.fs.normalize(loader.root, file));
   }
 
 }
-

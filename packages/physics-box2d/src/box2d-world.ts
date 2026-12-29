@@ -2,7 +2,15 @@
 import { B2Body, B2World } from '@heliks/box2d';
 import { Entity, Inject, Injectable, Transform, Vec2, World, XY } from '@heliks/tiles-engine';
 import { ContactEvents, Physics, Ray, RigidBody } from '@heliks/tiles-physics';
-import { syncBodyPosition, syncBodyRotation, syncBodyVelocity } from './body';
+import {
+  syncBodyConstraint,
+  syncBodyForce,
+  syncBodyGroupId,
+  syncBodyImpulse,
+  syncBodyPosition,
+  syncBodyRotation,
+  syncBodyVelocity
+} from './body';
 import { Box2dBodyFactory } from './box2d-body-factory';
 import { Box2dContactListener } from './box2d-contact-listener';
 import { Box2dRaycaster } from './box2d-raycaster';
@@ -27,6 +35,7 @@ export class Box2dWorld extends Physics {
 
   /** Contains Box2D bodies mapped to the entity to which they belong.*/
   private readonly bodies = new Map<Entity, B2Body>();
+  private readonly components = new Map<Entity, RigidBody>();
 
   /**
    * @param world Box2D world.
@@ -51,6 +60,10 @@ export class Box2dWorld extends Physics {
 
   /** @inheritDoc */
   public update(delta: number): void {
+    for (const [entity, body] of this.bodies) {
+      syncBodyConstraint(body, this.components.get(entity)!);
+    }
+
     this.world.Step(delta, this.velocityIterations, this.positionIterations);
   }
 
@@ -60,6 +73,9 @@ export class Box2dWorld extends Physics {
 
     // Assign body to entity.
     this.bodies.set(entity, bBody);
+    this.components.set(entity, body);
+
+    syncBodyConstraint(bBody, body);
   }
 
   /** @inheritDoc */
@@ -68,6 +84,8 @@ export class Box2dWorld extends Physics {
 
     if (body) {
       this.world.DestroyBody(body);
+      this.bodies.delete(entity);
+      this.components.delete(entity);
     }
   }
 
@@ -79,17 +97,16 @@ export class Box2dWorld extends Physics {
       return;
     }
 
+    syncBodyConstraint(body, component);
+
     body.SetEnabled(component.enabled);
 
+    syncBodyGroupId(body, component);
     syncBodyPosition(body, component, transform);
     syncBodyRotation(body, component, transform);
-
-    // Apply force.
-    if (component._force.read()) {
-      body.ApplyForceToCenter(component._force.value, true);
-    }
-
+    syncBodyForce(body, component);
     syncBodyVelocity(body, component);
+    syncBodyImpulse(body, component);
     syncFixtures(body);
   }
 

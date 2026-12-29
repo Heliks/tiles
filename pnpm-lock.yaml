@@ -81,20 +81,44 @@ importers:
         specifier: ^5.4.5
         version: 5.4.5
 
+  packages/audio:
+    devDependencies:
+      '@heliks/tiles-assets':
+        specifier: workspace:^
+        version: link:../assets
+      '@heliks/tiles-engine':
+        specifier: workspace:^
+        version: link:../engine
+      typescript:
+        specifier: ^5.4.5
+        version: 5.4.5
+
+  packages/cursor:
+    devDependencies:
+      '@heliks/tiles-engine':
+        specifier: workspace:^
+        version: link:../engine
+      '@heliks/tiles-pixi':
+        specifier: workspace:^
+        version: link:../pixi
+      typescript:
+        specifier: ^5.4.5
+        version: 5.4.5
+
   packages/engine:
     dependencies:
       '@heliks/ecs':
-        specifier: 0.3.4-rc08
-        version: 0.3.4-rc08
+        specifier: 0.3.6-1
+        version: 0.3.6-1
       '@heliks/ecs-hierarchy':
-        specifier: 0.3.4-rc08
-        version: 0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3)
+        specifier: 0.3.6-1
+        version: 0.3.6-1(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3)
       '@heliks/ecs-serialize':
-        specifier: 0.3.4-rc08
-        version: 0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(reflect-metadata@0.1.13)
+        specifier: 0.3.6-1
+        version: 0.3.6-1(@heliks/ecs@0.3.6-1)(reflect-metadata@0.1.13)
       '@heliks/ecs-transform':
-        specifier: 0.3.4-rc08
-        version: 0.3.4-rc08(@heliks/ecs-hierarchy@0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3))(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3)
+        specifier: 0.3.6-1
+        version: 0.3.6-1(@heliks/ecs-hierarchy@0.3.6-1(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3))(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3)
       '@heliks/event-queue':
         specifier: 0.3.3
         version: 0.3.3
@@ -120,6 +144,33 @@ importers:
 
   packages/injector:
     devDependencies:
+      reflect-metadata:
+        specifier: ^0.1.13
+        version: 0.1.13
+      typescript:
+        specifier: ^5.4.5
+        version: 5.4.5
+
+  packages/level:
+    devDependencies:
+      '@heliks/tiles-assets':
+        specifier: workspace:^
+        version: link:../assets
+      '@heliks/tiles-engine':
+        specifier: workspace:^
+        version: link:../engine
+      '@heliks/tiles-pixi':
+        specifier: workspace:^
+        version: link:../pixi
+      '@heliks/tiles-tilemap':
+        specifier: workspace:^
+        version: link:../tilemap
+      '@types/node':
+        specifier: ^20.9.0
+        version: 20.11.22
+      pixi.js:
+        specifier: ^5.3.3
+        version: 5.3.3
       reflect-metadata:
         specifier: ^0.1.13
         version: 0.1.13
@@ -228,41 +279,11 @@ importers:
         specifier: ^5.4.5
         version: 5.4.5
 
-  packages/tmx:
-    devDependencies:
-      '@heliks/tiles-assets':
-        specifier: workspace:^
-        version: link:../assets
-      '@heliks/tiles-engine':
-        specifier: workspace:^
-        version: link:../engine
-      '@heliks/tiles-physics':
-        specifier: workspace:^
-        version: link:../physics
-      '@heliks/tiles-pixi':
-        specifier: workspace:^
-        version: link:../pixi
-      '@heliks/tiles-tilemap':
-        specifier: workspace:^
-        version: link:../tilemap
-      '@types/node':
-        specifier: ^20.9.0
-        version: 20.11.22
-      pixi.js:
-        specifier: ^5.3.3
-        version: 5.3.3
-      reflect-metadata:
-        specifier: ^0.1.13
-        version: 0.1.13
-      typescript:
-        specifier: ^5.4.5
-        version: 5.4.5
-
   packages/ui:
     dependencies:
       '@heliks/flex':
-        specifier: 0.0.3
-        version: 0.0.3
+        specifier: ~0.0.5
+        version: 0.0.5
     devDependencies:
       '@heliks/tiles-assets':
         specifier: workspace:^
@@ -505,33 +526,33 @@ packages:
   '@heliks/box2d@0.0.3':
     resolution: {integrity: sha512-r3u3PFxBww/8zf+GRfBUirjtakg/ReCHEPzh0Eg6ravLABEuvEfFnQ5azmJ3kevwt1gLNu+6dP/jO/OS/Ry/gw==}
 
-  '@heliks/ecs-hierarchy@0.3.4-rc08':
-    resolution: {integrity: sha512-Bl7Duius+nn77BR/sQAATwRXGlfBuwjzPhJsoonA3abASQoqxjH2Pyf+ulqj3HS+HT7jE91hfWdyB7/V4ZC5Ew==}
+  '@heliks/ecs-hierarchy@0.3.6-1':
+    resolution: {integrity: sha512-2k6VnzfGiis/PbfDOKd+YeOIWBbZXX7/eTnqdMO5yRzz0aVlhHmReKSlmj5LCdIW/REti3a4y9I5nnNA6SR6fw==}
     peerDependencies:
-      '@heliks/ecs': ^0.3.4-rc08
+      '@heliks/ecs': ^0.3.6-1
       '@heliks/event-queue': ^0.3.0
 
-  '@heliks/ecs-serialize@0.3.4-rc08':
-    resolution: {integrity: sha512-TwYfV4k1jOehA2ruAGGY3mojknQZS39a9MS14Uh565eD0x5RsF+MVtaiixNdkAuh0jxWx2MkHYxPB+SuXCoAWg==}
+  '@heliks/ecs-serialize@0.3.6-1':
+    resolution: {integrity: sha512-dD6AXRro5SDK6R0p5SdWWoBVCKEibpzRoX43oRDe/tUHoFklgw4fYpkp4KZwRHGlMftrdwjrvkFyn83ib6qMzw==}
     peerDependencies:
-      '@heliks/ecs': ^0.3.4-rc08
+      '@heliks/ecs': ^0.3.6-1
       reflect-metadata: ^0.1.13
 
-  '@heliks/ecs-transform@0.3.4-rc08':
-    resolution: {integrity: sha512-zJvLLM5r7bBn0ghUPkgOZ6cieBQMxzF2rAN3qkwoQZR9Wv+IBXEXEIXkNEb+T7SMmhIlrJTsxZaBRBxE4/d72Q==}
+  '@heliks/ecs-transform@0.3.6-1':
+    resolution: {integrity: sha512-2Y4OBSXw5R2OSRTHHMtvv0OArgrJ1YIC4Wl6egbLwVzGbqzXCoFQXHi28yqBHuIUlUlk/BQQncfFHpEl8acH+Q==}
     peerDependencies:
-      '@heliks/ecs': ^0.3.4-rc08
-      '@heliks/ecs-hierarchy': ^0.3.4-rc08
+      '@heliks/ecs': ^0.3.6-1
+      '@heliks/ecs-hierarchy': ^0.3.6-1
       '@heliks/event-queue': ^0.3.0
 
-  '@heliks/ecs@0.3.4-rc08':
-    resolution: {integrity: sha512-3MuULtIlEu5fxnYfXuJ+idZpgvkHzmuO1HkndODVUUQEaMA98xY5D/t/v4bUMwA7X2MTuEOC9w0xwYCLWgaAmg==}
+  '@heliks/ecs@0.3.6-1':
+    resolution: {integrity: sha512-+sIaUGCefenxOJYwGnh6z/gAA7ks4hg0Ohf0FRwQniQp/4fi3GFN3ceh17/v150IySvfP19u4XiN3Q7TZTGfXA==}
 
   '@heliks/event-queue@0.3.3':
     resolution: {integrity: sha512-b97Yz3jh1q4bFdh0WULc0s2/Sbahww+uVIAhtaU4adJmENYNDqy5UJpFThc2nSRfX9xoacQNHUe4WllriiDBKA==}
 
-  '@heliks/flex@0.0.3':
-    resolution: {integrity: sha512-AG5knV2QlwxUPOxtKEIkx5bKEZxJuqojSMKSSA2G4MtfFiiUwEuOJnLBttl/K33KRhY56Epw8I8oRXzku+QOMA==}
+  '@heliks/flex@0.0.5':
+    resolution: {integrity: sha512-XHlP3CfGsXluj8tM3e7rcPwgr4yy3Ii3mBEpWmMTSpi58BWGALGe2fZ/DYVYoHITZlYMtwC0GX+UEZNKUh8Qzg==}
 
   '@humanwhocodes/config-array@0.11.14':
     resolution: {integrity: sha512-3T8LkOmg45BV5FICb15QQMsyUSWrQ8AygVfC7ZG32zOalnqrilm018ZVCw0eapXux8FtA33q8PSRSstjee3jSg==}
@@ -2497,27 +2518,27 @@ snapshots:
     dependencies:
       '@types/systemjs': 6.13.5
 
-  '@heliks/ecs-hierarchy@0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3)':
+  '@heliks/ecs-hierarchy@0.3.6-1(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3)':
     dependencies:
-      '@heliks/ecs': 0.3.4-rc08
+      '@heliks/ecs': 0.3.6-1
       '@heliks/event-queue': 0.3.3
 
-  '@heliks/ecs-serialize@0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(reflect-metadata@0.1.13)':
+  '@heliks/ecs-serialize@0.3.6-1(@heliks/ecs@0.3.6-1)(reflect-metadata@0.1.13)':
     dependencies:
-      '@heliks/ecs': 0.3.4-rc08
+      '@heliks/ecs': 0.3.6-1
       reflect-metadata: 0.1.13
 
-  '@heliks/ecs-transform@0.3.4-rc08(@heliks/ecs-hierarchy@0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3))(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3)':
+  '@heliks/ecs-transform@0.3.6-1(@heliks/ecs-hierarchy@0.3.6-1(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3))(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3)':
     dependencies:
-      '@heliks/ecs': 0.3.4-rc08
-      '@heliks/ecs-hierarchy': 0.3.4-rc08(@heliks/ecs@0.3.4-rc08)(@heliks/event-queue@0.3.3)
+      '@heliks/ecs': 0.3.6-1
+      '@heliks/ecs-hierarchy': 0.3.6-1(@heliks/ecs@0.3.6-1)(@heliks/event-queue@0.3.3)
       '@heliks/event-queue': 0.3.3
 
-  '@heliks/ecs@0.3.4-rc08': {}
+  '@heliks/ecs@0.3.6-1': {}
 
   '@heliks/event-queue@0.3.3': {}
 
-  '@heliks/flex@0.0.3': {}
+  '@heliks/flex@0.0.5': {}
 
   '@humanwhocodes/config-array@0.11.14':
     dependencies:

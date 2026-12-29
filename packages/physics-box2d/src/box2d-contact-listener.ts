@@ -9,21 +9,33 @@ import { FixtureUserData } from './types';
 @Injectable()
 export class Box2dContactListener extends B2ContactListener {
 
+  private readonly counts = new Map<Collider, Map<Collider, number>>();
+
   constructor(protected readonly queue: ContactEvents) {
     super();
   }
 
-  /** Removes the {@link ColliderContact} between the given `body` and `collider`. */
-  public static remove(body: RigidBody, collider: Collider): void {
-    const index = body.contacts.findIndex(item => item.colliderB.id === collider.id);
-
-    if (~index) {
+  /**
+   * Removes the contact between two opposing collider instances.
+   *
+   * @param body The rigid body that owns the local collider.
+   * @param local The local collider.
+   * @param other The other collider.
+   */
+  public static remove(body: RigidBody, local: Collider, other: Collider): void {
+    for (let index = 0; index < body.contacts.length; index++) {
       const contact = body.contacts[index];
+
+      if (contact.colliderA !== local || contact.colliderB !== other) {
+        continue;
+      }
 
       body.contacts.splice(index, 1);
 
       // Push event to onContactEnd queue if available.
       body.onContact?.push({ contact, type: ContactEventType.End });
+
+      break;
     }
   }
 
@@ -48,6 +60,20 @@ export class Box2dContactListener extends B2ContactListener {
     const dataA = contact.GetFixtureA().GetUserData();
     const dataB = contact.GetFixtureB().GetUserData();
 
+    let counts = this.counts.get(dataA.collider);
+
+    if (!counts) {
+      counts = new Map();
+      this.counts.set(dataA.collider, counts);
+    }
+
+    const count = counts.get(dataB.collider) ?? 0;
+    counts.set(dataB.collider, count + 1);
+
+    if (count > 0) {
+      return;
+    }
+
     const contactA = new ColliderContact(dataA.entity, dataB.entity, dataA.collider, dataB.collider);
     const contactB = new ColliderContact(dataB.entity, dataA.entity, dataB.collider, dataA.collider);
 
@@ -65,10 +91,25 @@ export class Box2dContactListener extends B2ContactListener {
     const dataA = contact.GetFixtureA().GetUserData();
     const dataB = contact.GetFixtureB().GetUserData();
 
-    Box2dContactListener.remove(dataA.body, dataB.collider);
-    Box2dContactListener.remove(dataB.body, dataA.collider);
+    const counts = this.counts.get(dataA.collider);
+    const count = counts?.get(dataB.collider) ?? 0;
+
+    if (count > 1) {
+      counts!.set(dataB.collider, count - 1);
+
+      return;
+    }
+
+    counts?.delete(dataB.collider);
+
+    if (counts?.size === 0) {
+      this.counts.delete(dataA.collider);
+    }
+
+    Box2dContactListener.remove(dataA.body, dataA.collider, dataB.collider);
+    Box2dContactListener.remove(dataB.body, dataB.collider, dataA.collider);
     
-    this.push(dataA, dataB, ContactEventType.Begin);
+    this.push(dataA, dataB, ContactEventType.End);
   }
 
 }

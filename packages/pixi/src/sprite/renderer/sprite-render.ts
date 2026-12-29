@@ -41,46 +41,38 @@ export class SpriteRender<I extends SpriteId = SpriteId, M extends ShaderMateria
    */
   public anchor = new Vec2(0, 0);
 
-  /** If set to `true` the sprite will be flipped on the x axis. */
+  /** Flips the sprite along the x-axis. */
   public flipX = false;
 
-  /** If set to `true` the sprite will be flipped on the y axis. */
+  /** Flips the sprite along the y-axis. */
   public flipY = false;
 
-  /** A {@link ShaderMaterial material} that should be applied to the sprite. */
+  /**
+   * Optional {@link ShaderMaterial} applied to the sprite. Used for custom rendering
+   * effects like color tinting or post-processing.
+   */
   public material?: M;
 
   /** Scale factor of the sprite. */
   public scale = new Vec2(1, 1);
 
   /**
-   * After the component has been added to the world, this will contain the layer on
-   * which the sprite is currently being rendered.
-   *
+   * Layer on which the sprite is currently rendered.
    * @internal
    */
   public _layer!: Layer;
 
   /**
-   * Contains the layer ID that is currently being used to determine {@link _layer}
-   *
-   * @internal
-   */
-  public _layerId?: LayerId;
-
-  /**
-   * Contains the material that is currently being applied to the sprite.
-   *
+   * Material that is currently applied to the sprite.
    * @internal
    */
   public _material?: M;
 
   /**
-   * Contains the currently applied sprite ID, if any.
-   *
+   * ID of the sprite that is currently rendered.
    * @internal
    */
-  public _spriteId?: SpriteId;
+  public _spriteId?: I;
 
   /** The opacity of the sprite. Value from 0-1. */
   public set opacity(opacity: number) {
@@ -147,23 +139,20 @@ export class SpriteRender<I extends SpriteId = SpriteId, M extends ShaderMateria
     return this;
   }
 
+  /** Returns `true` if {@link spriteId} doesn't match the currently rendered sprite. */
+  public isDirty(): boolean {
+    return this._spriteId !== this.spriteId;
+  }
+
   /** @inheritDoc */
   public serialize(world: World): SpriteRenderData<I> {
     const { flipX, flipY, layer, opacity, spriteId, visible } = this;
 
-    let material;
-
-    if (this.material) {
-      material = world.get(TypeSerializer).serialize(world, this.material);
-    }
-
-    return {
+    const data: SpriteRenderData<I> = {
       anchorX: this.anchor.x,
       anchorY: this.anchor.y,
       flipX,
       flipY,
-      layer,
-      material,
       opacity,
       scaleX: this.scale.x,
       scaleY: this.scale.y,
@@ -171,6 +160,16 @@ export class SpriteRender<I extends SpriteId = SpriteId, M extends ShaderMateria
       spritesheet: this.spritesheet.file,
       visible
     };
+
+    if (layer !== undefined) {
+      data.layer = layer;
+    }
+
+    if (this.material) {
+      data.material = world.get(TypeSerializer).serialize(world, this.material);
+    }
+
+    return data;
   }
 
   /** @inheritDoc */

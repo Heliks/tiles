@@ -1,0 +1,26 @@
+{
+  "author": "Felix Wolf",
+  "description": "Tiles directional audio module",
+  "devDependencies": {
+    "@heliks/tiles-engine": "workspace:^",
+    "typescript": "^5.4.5",
+    "@heliks/tiles-assets": "workspace:^"
+  },
+  "files": [
+    "lib/*"
+  ],
+  "license": "MIT",
+  "main": "./lib/index.js",
+  "name": "@heliks/tiles-audio",
+  "peerDependencies": {
+    "@heliks/tiles-engine": "workspace:^",
+    "@heliks/tiles-assets": "workspace:^"
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc -w",
+    "test": "jest --config ./jest.config.js"
+  },
+  "typings": "./lib/index.d.ts",
+  "version": "0.0.4-2"
+}

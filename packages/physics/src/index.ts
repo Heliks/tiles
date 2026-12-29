@@ -1,3 +1,4 @@
+export * from './chain';
 export * from './collider';
 export * from './collider-contact';
 export * from './events';

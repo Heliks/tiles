@@ -7,8 +7,13 @@ export class LoadedEntity {
   /**
    * @param serializer Serializer used to deserialize {@link data}.
    * @param data Entity data to deserialize.
+   * @param source Resolved source file, when loaded through the asset loader.
    */
-  constructor(public readonly serializer: EntitySerializer, public readonly data: EntityData) {}
+  constructor(
+    public readonly serializer: EntitySerializer,
+    public readonly data: EntityData,
+    public readonly source?: string
+  ) {}
 
   /** Creates an {@link Entity} from the loaded {@link EntityData}. */
   public insert(world: World): Entity {
